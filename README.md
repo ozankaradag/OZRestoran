@@ -7,7 +7,7 @@ C# Windows Forms (`.NET 10`) ve SQL Server LocalDB (`Microsoft.Data.SqlClient`) 
 - **`FrmHosgeldiniz`**: Müşteri için şifresiz menü/sipariş girişi ve aynı formda `Admin & Personel Girişi` ekranı.
 - **`FrmMenu`**: 7 kategorili (`Çorbalar`, `Ana Yemekler`, `Izgaralar`, `Atıştırmalıklar`, `Tatlılar`, `Sıcak İçecekler`, `Soğuk İçecekler`) görselli menü ekranı.
 - **`FrmSiparis`**: Masa veya paket siparişi oluşturma, adet seçimi, sepet yönetimi ve anlık toplam tutar hesaplama ekranı.
-- **`FrmSiparisDetay`**: Yetkili personel ve admin için özet kartlar, durum filtresi, sipariş içeriği görüntüleme, **Siparişi Bitir** ile ödeme ekranı açma, `İptal Et` ve Admin'e özel sipariş silme ekranı.
+- **`FrmSiparisDetay`**: Yetkili kullanıcılar için özet kartlar, durum filtresi, sipariş içeriği görüntüleme, **Siparişi Bitir** ile ödeme ekranı açma, `İptal Et` ve `Siparişi Sil` ekranı.
 - **`FrmOdeme`**: Siparişi bitirirken açılan ödeme penceresi (`Nakit Ödeme` ile anında tamamlama; `POS Makinesi / QR` ile ekranda QR kod gösterip onaylama).
 
 ## Veritabanı
@@ -21,10 +21,10 @@ Uygulama ilk açılışta `(LocalDB)\MSSQLLocalDB` üzerinde `RestoranDB.mdf` ve
 
 ## Hazır Giriş Bilgileri
 
-| Rol | Kullanıcı Adı | Şifre |
-|---|---|---|
-| Admin | `admin` | `1234` |
-| Garson | `garson` | `1234` |
+| Kullanıcı Adı | Şifre |
+|---|---|
+| `admin` | `1234` |
+| `garson` | `1234` |
 
 ## Çalıştırma
 

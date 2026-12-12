@@ -28,9 +28,7 @@ namespace OZRestoran
                 CREATE TABLE Kullanicilar (
                     Id INT IDENTITY PRIMARY KEY,
                     KullaniciAdi NVARCHAR(50) UNIQUE NOT NULL,
-                    Sifre NVARCHAR(50) NOT NULL,
-                    AdSoyad NVARCHAR(100) NOT NULL,
-                    Rol NVARCHAR(20) NOT NULL
+                    Sifre NVARCHAR(50) NOT NULL
                 );
 
                 IF OBJECT_ID('Urunler', 'U') IS NULL
@@ -63,7 +61,13 @@ namespace OZRestoran
                 );
 
                 IF COL_LENGTH('Siparisler', 'OdemeYontemi') IS NULL
-                    ALTER TABLE Siparisler ADD OdemeYontemi NVARCHAR(30) NOT NULL DEFAULT N'Bekliyor';";
+                    ALTER TABLE Siparisler ADD OdemeYontemi NVARCHAR(30) NOT NULL DEFAULT N'Bekliyor';
+
+                IF COL_LENGTH('Kullanicilar', 'AdSoyad') IS NOT NULL
+                    ALTER TABLE Kullanicilar DROP COLUMN AdSoyad;
+
+                IF COL_LENGTH('Kullanicilar', 'Rol') IS NOT NULL
+                    ALTER TABLE Kullanicilar DROP COLUMN Rol;";
 
             using (SqlCommand cmd = new SqlCommand(tablolarSql, baglanti))
                 cmd.ExecuteNonQuery();
@@ -99,9 +103,9 @@ namespace OZRestoran
         {
             string seedSql = @"
                 IF NOT EXISTS (SELECT 1 FROM Kullanicilar)
-                INSERT INTO Kullanicilar (KullaniciAdi, Sifre, AdSoyad, Rol) VALUES
-                    (N'admin',  N'1234', N'Ozan Yönetici', N'Admin'),
-                    (N'garson', N'1234', N'Ahmet Garson',  N'Garson');
+                INSERT INTO Kullanicilar (KullaniciAdi, Sifre) VALUES
+                    (N'admin',  N'1234'),
+                    (N'garson', N'1234');
 
                 IF NOT EXISTS (SELECT 1 FROM Urunler)
                 INSERT INTO Urunler (Kategori, UrunAdi, Fiyat, Aciklama) VALUES

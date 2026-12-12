@@ -100,7 +100,7 @@
             lblKullanici.Name = "lblKullanici";
             lblKullanici.Size = new Size(370, 24);
             lblKullanici.TabIndex = 1;
-            lblKullanici.Text = "Hoş geldiniz, Yönetici (Admin)";
+            lblKullanici.Text = "Hoş geldiniz";
             lblKullanici.TextAlign = ContentAlignment.MiddleRight;
             // 
             // btnCikisYap

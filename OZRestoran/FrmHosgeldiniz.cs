@@ -40,19 +40,18 @@ namespace OZRestoran
             }
 
             using SqlConnection baglanti = Veritabani.BaglantiAc();
-            using SqlCommand cmd = new SqlCommand("SELECT AdSoyad, Rol FROM Kullanicilar WHERE KullaniciAdi=@k AND Sifre=@s", baglanti);
+            using SqlCommand cmd = new SqlCommand("SELECT KullaniciAdi FROM Kullanicilar WHERE KullaniciAdi=@k AND Sifre=@s", baglanti);
             cmd.Parameters.AddWithValue("@k", txtKullaniciAdi.Text.Trim());
             cmd.Parameters.AddWithValue("@s", txtSifre.Text);
 
             using SqlDataReader dr = cmd.ExecuteReader();
             if (dr.Read())
             {
-                string adSoyad = dr.GetString(0);
-                string rol = dr.GetString(1);
+                string kullaniciAdi = dr.GetString(0);
                 txtSifre.Clear();
 
                 this.Hide();
-                using FrmSiparisDetay detayForm = new FrmSiparisDetay(rol, adSoyad);
+                using FrmSiparisDetay detayForm = new FrmSiparisDetay(kullaniciAdi);
                 detayForm.ShowDialog();
                 this.Show();
             }

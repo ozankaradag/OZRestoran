@@ -5,24 +5,21 @@ namespace OZRestoran
 {
     public partial class FrmSiparisDetay : Form
     {
-        private readonly string _rol = "Admin";
-        private readonly string _adSoyad = "Yönetici";
+        private readonly string _kullaniciAdi = "admin";
 
         public FrmSiparisDetay()
         {
             InitializeComponent();
         }
 
-        public FrmSiparisDetay(string rol, string adSoyad) : this()
+        public FrmSiparisDetay(string kullaniciAdi) : this()
         {
-            _rol = rol;
-            _adSoyad = adSoyad;
+            _kullaniciAdi = kullaniciAdi;
         }
 
         private void FrmSiparisDetay_Load(object sender, EventArgs e)
         {
-            lblKullanici.Text = $"Hoş geldiniz, {_adSoyad} ({_rol})";
-            btnSiparisSil.Visible = (_rol == "Admin");
+            lblKullanici.Text = $"Hoş geldiniz, {_kullaniciAdi}";
             cmbDurumFiltre.SelectedIndex = 0;
         }
 
