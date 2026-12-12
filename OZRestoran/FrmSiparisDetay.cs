@@ -30,7 +30,7 @@ namespace OZRestoran
         {
             using SqlConnection baglanti = Veritabani.BaglantiAc();
 
-            string sorgu = "SELECT Id AS [Sipariş No], MasaAdi AS [Masa], Tarih, ToplamTutar AS [Toplam (₺)], Durum FROM Siparisler";
+            string sorgu = "SELECT Id AS [No], MasaAdi AS [Masa], Tarih, ToplamTutar AS [Toplam (₺)], Durum, OdemeYontemi AS [Ödeme] FROM Siparisler";
             if (cmbDurumFiltre.Text != "Tümü")
                 sorgu += " WHERE Durum=@durum";
             sorgu += " ORDER BY Id DESC";
@@ -43,15 +43,16 @@ namespace OZRestoran
             da.Fill(dt);
             dgvSiparisler.DataSource = dt;
 
-            dgvSiparisler.Columns[0].FillWeight = 16;
+            dgvSiparisler.Columns[0].FillWeight = 9;
             dgvSiparisler.Columns[0].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dgvSiparisler.Columns[1].FillWeight = 17;
-            dgvSiparisler.Columns[2].FillWeight = 26;
+            dgvSiparisler.Columns[1].FillWeight = 15;
+            dgvSiparisler.Columns[2].FillWeight = 25;
             dgvSiparisler.Columns[2].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
-            dgvSiparisler.Columns[3].FillWeight = 20;
+            dgvSiparisler.Columns[3].FillWeight = 17;
             dgvSiparisler.Columns[3].DefaultCellStyle.Format = "N2";
             dgvSiparisler.Columns[3].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-            dgvSiparisler.Columns[4].FillWeight = 21;
+            dgvSiparisler.Columns[4].FillWeight = 18;
+            dgvSiparisler.Columns[5].FillWeight = 16;
 
             using SqlCommand ozetCmd = new SqlCommand(
                 "SELECT COUNT(*), ISNULL(SUM(CASE WHEN Durum = N'Hazırlanıyor' THEN 1 ELSE 0 END), 0), ISNULL(SUM(CASE WHEN Durum <> N'İptal' THEN ToplamTutar ELSE 0 END), 0) FROM Siparisler",
@@ -67,7 +68,7 @@ namespace OZRestoran
             if (dgvSiparisler.Rows.Count == 0)
                 dgvSiparisIcerik.DataSource = null;
             else
-                SiparisIcerikYukle(Convert.ToInt32(dgvSiparisler.Rows[0].Cells["Sipariş No"].Value));
+                SiparisIcerikYukle(Convert.ToInt32(dgvSiparisler.Rows[0].Cells["No"].Value));
         }
 
         private void SiparisIcerikYukle(int siparisId)
@@ -95,10 +96,10 @@ namespace OZRestoran
 
         private void dgvSiparisler_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvSiparisler.CurrentRow == null || dgvSiparisler.CurrentRow.Cells["Sipariş No"].Value == null)
+            if (dgvSiparisler.CurrentRow == null || dgvSiparisler.CurrentRow.Cells["No"].Value == null)
                 return;
 
-            int siparisId = Convert.ToInt32(dgvSiparisler.CurrentRow.Cells["Sipariş No"].Value);
+            int siparisId = Convert.ToInt32(dgvSiparisler.CurrentRow.Cells["No"].Value);
             SiparisIcerikYukle(siparisId);
         }
 
@@ -119,26 +120,55 @@ namespace OZRestoran
             SiparisleriYukle();
         }
 
-        private void btnTeslimEdildi_Click(object sender, EventArgs e)
+        private void btnSiparisiBitir_Click(object sender, EventArgs e)
         {
-            DurumGuncelle("Teslim Edildi");
+            if (dgvSiparisler.CurrentRow == null)
+            {
+                MessageBox.Show("Lütfen önce listeden bir sipariş seçin.", "Seçim Yok", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int siparisId = Convert.ToInt32(dgvSiparisler.CurrentRow.Cells["No"].Value);
+            string masaAdi = dgvSiparisler.CurrentRow.Cells["Masa"].Value?.ToString() ?? "";
+            decimal toplamTutar = Convert.ToDecimal(dgvSiparisler.CurrentRow.Cells["Toplam (₺)"].Value);
+            string durum = dgvSiparisler.CurrentRow.Cells["Durum"].Value?.ToString() ?? "";
+
+            if (durum == "Tamamlandı" || durum == "İptal")
+            {
+                MessageBox.Show($"Bu sipariş zaten '{durum}' durumunda.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using FrmOdeme odemeForm = new FrmOdeme(siparisId, masaAdi, toplamTutar);
+            if (odemeForm.ShowDialog() != DialogResult.OK)
+                return;
+
+            using SqlConnection baglanti = Veritabani.BaglantiAc();
+            using SqlCommand cmd = new SqlCommand(
+                "UPDATE Siparisler SET Durum = N'Tamamlandı', OdemeYontemi = @odeme WHERE Id = @id",
+                baglanti);
+            cmd.Parameters.AddWithValue("@odeme", odemeForm.SecilenOdemeYontemi);
+            cmd.Parameters.AddWithValue("@id", siparisId);
+            cmd.ExecuteNonQuery();
+
+            SiparisleriYukle();
         }
 
         private void btnIptalEt_Click(object sender, EventArgs e)
         {
-            if (dgvSiparisler.CurrentRow == null) return;
-            if (MessageBox.Show("Seçili siparişi iptal etmek istediğinize emin misiniz?", "Sipariş İptali", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                DurumGuncelle("İptal");
-        }
+            if (dgvSiparisler.CurrentRow == null)
+            {
+                MessageBox.Show("Lütfen önce listeden bir sipariş seçin.", "Seçim Yok", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-        private void DurumGuncelle(string yeniDurum)
-        {
-            if (dgvSiparisler.CurrentRow == null) return;
-            int siparisId = Convert.ToInt32(dgvSiparisler.CurrentRow.Cells["Sipariş No"].Value);
+            if (MessageBox.Show("Seçili siparişi iptal etmek istediğinize emin misiniz?", "Sipariş İptali", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            int siparisId = Convert.ToInt32(dgvSiparisler.CurrentRow.Cells["No"].Value);
 
             using SqlConnection baglanti = Veritabani.BaglantiAc();
-            using SqlCommand cmd = new SqlCommand("UPDATE Siparisler SET Durum=@durum WHERE Id=@id", baglanti);
-            cmd.Parameters.AddWithValue("@durum", yeniDurum);
+            using SqlCommand cmd = new SqlCommand("UPDATE Siparisler SET Durum = N'İptal' WHERE Id = @id", baglanti);
             cmd.Parameters.AddWithValue("@id", siparisId);
             cmd.ExecuteNonQuery();
 
@@ -147,8 +177,12 @@ namespace OZRestoran
 
         private void btnSiparisSil_Click(object sender, EventArgs e)
         {
-            if (dgvSiparisler.CurrentRow == null) return;
-            int siparisId = Convert.ToInt32(dgvSiparisler.CurrentRow.Cells["Sipariş No"].Value);
+            if (dgvSiparisler.CurrentRow == null)
+            {
+                MessageBox.Show("Lütfen önce listeden bir sipariş seçin.", "Seçim Yok", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            int siparisId = Convert.ToInt32(dgvSiparisler.CurrentRow.Cells["No"].Value);
 
             if (MessageBox.Show($"Sipariş #{siparisId} kalıcı olarak silinsin mi?", "Sipariş Sil", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;

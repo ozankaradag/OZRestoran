@@ -121,7 +121,7 @@ namespace OZRestoran
 
             using SqlConnection baglanti = Veritabani.BaglantiAc();
             using SqlCommand cmd = new SqlCommand(
-                "INSERT INTO Siparisler (MasaAdi, ToplamTutar, Durum) OUTPUT INSERTED.Id VALUES (@masa, @toplam, N'Hazırlanıyor')",
+                "INSERT INTO Siparisler (MasaAdi, ToplamTutar, Durum, OdemeYontemi) OUTPUT INSERTED.Id VALUES (@masa, @toplam, N'Hazırlanıyor', N'Bekliyor')",
                 baglanti);
             cmd.Parameters.AddWithValue("@masa", cmbMasa.Text);
             cmd.Parameters.AddWithValue("@toplam", toplamTutar);

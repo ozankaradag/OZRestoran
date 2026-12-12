@@ -48,7 +48,8 @@ namespace OZRestoran
                     MasaAdi NVARCHAR(30) NOT NULL,
                     Tarih DATETIME NOT NULL DEFAULT GETDATE(),
                     ToplamTutar DECIMAL(10,2) NOT NULL,
-                    Durum NVARCHAR(30) NOT NULL
+                    Durum NVARCHAR(30) NOT NULL,
+                    OdemeYontemi NVARCHAR(30) NOT NULL DEFAULT N'Bekliyor'
                 );
 
                 IF OBJECT_ID('SiparisDetay', 'U') IS NULL
@@ -59,7 +60,10 @@ namespace OZRestoran
                     Adet INT NOT NULL,
                     BirimFiyat DECIMAL(10,2) NOT NULL,
                     AraToplam DECIMAL(10,2) NOT NULL
-                );";
+                );
+
+                IF COL_LENGTH('Siparisler', 'OdemeYontemi') IS NULL
+                    ALTER TABLE Siparisler ADD OdemeYontemi NVARCHAR(30) NOT NULL DEFAULT N'Bekliyor';";
 
             using (SqlCommand cmd = new SqlCommand(tablolarSql, baglanti))
                 cmd.ExecuteNonQuery();
@@ -128,31 +132,7 @@ namespace OZRestoran
                     (N'Soğuk İçecekler', N'Ev Yapımı Limonata', 80.00, N'Taze nane yapraklı, buzlu ev yapımı limonata'),
                     (N'Soğuk İçecekler', N'Yayık Ayran', 55.00, N'Bakır maşrapada bol köpüklü doğal yayık ayran'),
                     (N'Soğuk İçecekler', N'Nar Şerbeti', 85.00, N'Taze sıkım nar ve karanfil aromalı soğuk Osmanlı şerbeti'),
-                    (N'Soğuk İçecekler', N'Şalgam Suyu', 55.00, N'Adana usulü soğuk acılı veya acısız şalgam');
-
-                IF NOT EXISTS (SELECT 1 FROM Siparisler)
-                BEGIN
-                    DECLARE @s1 INT, @s2 INT, @s3 INT;
-                    INSERT INTO Siparisler (MasaAdi, Tarih, ToplamTutar, Durum) VALUES (N'Masa 3', DATEADD(MINUTE, -45, GETDATE()), 730.00, N'Hazırlanıyor');
-                    SET @s1 = SCOPE_IDENTITY();
-                    INSERT INTO SiparisDetay (SiparisId, UrunAdi, Adet, BirimFiyat, AraToplam) VALUES
-                        (@s1, N'Adana Kebap', 2, 310.00, 620.00),
-                        (@s1, N'Yayık Ayran', 2, 55.00, 110.00);
-
-                    INSERT INTO Siparisler (MasaAdi, Tarih, ToplamTutar, Durum) VALUES (N'Masa 5', DATEADD(MINUTE, -25, GETDATE()), 630.00, N'Teslim Edildi');
-                    SET @s2 = SCOPE_IDENTITY();
-                    INSERT INTO SiparisDetay (SiparisId, UrunAdi, Adet, BirimFiyat, AraToplam) VALUES
-                        (@s2, N'İskender Kebap', 1, 340.00, 340.00),
-                        (@s2, N'Fıstıklı Künefe', 1, 195.00, 195.00),
-                        (@s2, N'Mercimek Çorbası', 1, 95.00, 95.00);
-
-                    INSERT INTO Siparisler (MasaAdi, Tarih, ToplamTutar, Durum) VALUES (N'Masa 1', DATEADD(MINUTE, -10, GETDATE()), 770.00, N'Hazırlanıyor');
-                    SET @s3 = SCOPE_IDENTITY();
-                    INSERT INTO SiparisDetay (SiparisId, UrunAdi, Adet, BirimFiyat, AraToplam) VALUES
-                        (@s3, N'Karışık Izgara', 1, 490.00, 490.00),
-                        (@s3, N'Sigara Böreği', 1, 120.00, 120.00),
-                        (@s3, N'Ev Yapımı Limonata', 2, 80.00, 160.00);
-                END";
+                    (N'Soğuk İçecekler', N'Şalgam Suyu', 55.00, N'Adana usulü soğuk acılı veya acısız şalgam');";
 
             using SqlCommand cmd = new SqlCommand(seedSql, baglanti);
             cmd.ExecuteNonQuery();

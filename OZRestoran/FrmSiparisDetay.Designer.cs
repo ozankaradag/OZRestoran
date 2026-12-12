@@ -45,7 +45,7 @@
             lblSiparisListeBaslik = new Label();
             btnSiparisSil = new Button();
             btnIptalEt = new Button();
-            btnTeslimEdildi = new Button();
+            btnSiparisiBitir = new Button();
             btnYeniSiparis = new Button();
             btnYenile = new Button();
             cmbDurumFiltre = new ComboBox();
@@ -130,7 +130,7 @@
             pnlAna.Controls.Add(lblSiparisListeBaslik);
             pnlAna.Controls.Add(btnSiparisSil);
             pnlAna.Controls.Add(btnIptalEt);
-            pnlAna.Controls.Add(btnTeslimEdildi);
+            pnlAna.Controls.Add(btnSiparisiBitir);
             pnlAna.Controls.Add(btnYeniSiparis);
             pnlAna.Controls.Add(btnYenile);
             pnlAna.Controls.Add(cmbDurumFiltre);
@@ -259,7 +259,7 @@
             cmbDurumFiltre.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbDurumFiltre.Font = new Font("Segoe UI", 9.5F);
             cmbDurumFiltre.FormattingEnabled = true;
-            cmbDurumFiltre.Items.AddRange(new object[] { "Tümü", "Hazırlanıyor", "Teslim Edildi", "İptal" });
+            cmbDurumFiltre.Items.AddRange(new object[] { "Tümü", "Hazırlanıyor", "Tamamlandı", "İptal" });
             cmbDurumFiltre.Location = new Point(82, 122);
             cmbDurumFiltre.Name = "cmbDurumFiltre";
             cmbDurumFiltre.Size = new Size(148, 25);
@@ -301,22 +301,22 @@
             btnYeniSiparis.UseVisualStyleBackColor = false;
             btnYeniSiparis.Click += btnYeniSiparis_Click;
             // 
-            // btnTeslimEdildi
+            // btnSiparisiBitir
             // 
-            btnTeslimEdildi.BackColor = Color.FromArgb(46, 125, 75);
-            btnTeslimEdildi.Cursor = Cursors.Hand;
-            btnTeslimEdildi.FlatAppearance.BorderSize = 0;
-            btnTeslimEdildi.FlatAppearance.MouseOverBackColor = Color.FromArgb(36, 102, 60);
-            btnTeslimEdildi.FlatStyle = FlatStyle.Flat;
-            btnTeslimEdildi.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnTeslimEdildi.ForeColor = Color.White;
-            btnTeslimEdildi.Location = new Point(606, 116);
-            btnTeslimEdildi.Name = "btnTeslimEdildi";
-            btnTeslimEdildi.Size = new Size(144, 38);
-            btnTeslimEdildi.TabIndex = 7;
-            btnTeslimEdildi.Text = "Teslim Edildi";
-            btnTeslimEdildi.UseVisualStyleBackColor = false;
-            btnTeslimEdildi.Click += btnTeslimEdildi_Click;
+            btnSiparisiBitir.BackColor = Color.FromArgb(46, 125, 75);
+            btnSiparisiBitir.Cursor = Cursors.Hand;
+            btnSiparisiBitir.FlatAppearance.BorderSize = 0;
+            btnSiparisiBitir.FlatAppearance.MouseOverBackColor = Color.FromArgb(36, 102, 60);
+            btnSiparisiBitir.FlatStyle = FlatStyle.Flat;
+            btnSiparisiBitir.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnSiparisiBitir.ForeColor = Color.White;
+            btnSiparisiBitir.Location = new Point(606, 116);
+            btnSiparisiBitir.Name = "btnSiparisiBitir";
+            btnSiparisiBitir.Size = new Size(144, 38);
+            btnSiparisiBitir.TabIndex = 7;
+            btnSiparisiBitir.Text = "Siparişi Bitir";
+            btnSiparisiBitir.UseVisualStyleBackColor = false;
+            btnSiparisiBitir.Click += btnSiparisiBitir_Click;
             // 
             // btnIptalEt
             // 
@@ -509,7 +509,7 @@
         private ComboBox cmbDurumFiltre;
         private Button btnYenile;
         private Button btnYeniSiparis;
-        private Button btnTeslimEdildi;
+        private Button btnSiparisiBitir;
         private Button btnIptalEt;
         private Button btnSiparisSil;
         private Label lblSiparisListeBaslik;
