@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+obj/
+
+# Visual Studio cache & local state
+.vs/
+*.suo
+*.sln.docstates
+*.userosscache
+
+# Runtime LocalDB files (auto-created on first launch)
+*.mdf
+*.ldf
+
+# OS files
+Thumbs.db
+.DS_Store
