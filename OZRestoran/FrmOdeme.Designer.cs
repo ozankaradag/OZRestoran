@@ -35,17 +35,22 @@
             lblTutar = new Label();
             lblSecimBaslik = new Label();
             btnNakit = new Button();
-            btnPosQr = new Button();
+            btnKart = new Button();
             lblYonlendirme = new Label();
-            pnlQr = new Panel();
-            picQr = new PictureBox();
-            lblQrAciklama = new Label();
-            btnQrOnayla = new Button();
+            pnlKart = new Panel();
+            lblKartSahibi = new Label();
+            txtKartSahibi = new TextBox();
+            lblKartNo = new Label();
+            mtxtKartNo = new MaskedTextBox();
+            lblSonKullanma = new Label();
+            mtxtSonKullanma = new MaskedTextBox();
+            lblCvv = new Label();
+            mtxtCvv = new MaskedTextBox();
+            btnKartOnayla = new Button();
             btnIptal = new Button();
             pnlUst.SuspendLayout();
             pnlOzet.SuspendLayout();
-            pnlQr.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)picQr).BeginInit();
+            pnlKart.SuspendLayout();
             SuspendLayout();
             // 
             // pnlUst
@@ -68,6 +73,7 @@
             lblBaslik.Size = new Size(288, 25);
             lblBaslik.TabIndex = 0;
             lblBaslik.Text = "OZ RESTAURANT — ÖDEME AL";
+            lblBaslik.UseMnemonic = false;
             // 
             // pnlOzet
             // 
@@ -130,22 +136,22 @@
             btnNakit.UseVisualStyleBackColor = false;
             btnNakit.Click += btnNakit_Click;
             // 
-            // btnPosQr
+            // btnKart
             // 
-            btnPosQr.BackColor = Color.FromArgb(200, 122, 40);
-            btnPosQr.Cursor = Cursors.Hand;
-            btnPosQr.FlatAppearance.BorderSize = 0;
-            btnPosQr.FlatAppearance.MouseOverBackColor = Color.FromArgb(170, 100, 28);
-            btnPosQr.FlatStyle = FlatStyle.Flat;
-            btnPosQr.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-            btnPosQr.ForeColor = Color.White;
-            btnPosQr.Location = new Point(280, 208);
-            btnPosQr.Name = "btnPosQr";
-            btnPosQr.Size = new Size(236, 52);
-            btnPosQr.TabIndex = 4;
-            btnPosQr.Text = "POS MAKİNESİ / QR";
-            btnPosQr.UseVisualStyleBackColor = false;
-            btnPosQr.Click += btnPosQr_Click;
+            btnKart.BackColor = Color.FromArgb(200, 122, 40);
+            btnKart.Cursor = Cursors.Hand;
+            btnKart.FlatAppearance.BorderSize = 0;
+            btnKart.FlatAppearance.MouseOverBackColor = Color.FromArgb(170, 100, 28);
+            btnKart.FlatStyle = FlatStyle.Flat;
+            btnKart.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            btnKart.ForeColor = Color.White;
+            btnKart.Location = new Point(280, 208);
+            btnKart.Name = "btnKart";
+            btnKart.Size = new Size(236, 52);
+            btnKart.TabIndex = 4;
+            btnKart.Text = "POS / KREDİ KARTI";
+            btnKart.UseVisualStyleBackColor = false;
+            btnKart.Click += btnKart_Click;
             // 
             // lblYonlendirme
             // 
@@ -155,58 +161,132 @@
             lblYonlendirme.Name = "lblYonlendirme";
             lblYonlendirme.Size = new Size(492, 64);
             lblYonlendirme.TabIndex = 5;
-            lblYonlendirme.Text = "Nakit seçiminde ödeme hemen tamamlanır.\r\nPOS Makinesi / QR seçiminde aşağıda QR kod açılır.";
+            lblYonlendirme.Text = "Nakit seçiminde ödeme hemen tamamlanır.\r\nPOS / Kredi Kartı seçiminde aşağıda kart bilgileri açılır.";
             lblYonlendirme.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // pnlQr
+            // pnlKart
             // 
-            pnlQr.BackColor = Color.White;
-            pnlQr.BorderStyle = BorderStyle.FixedSingle;
-            pnlQr.Controls.Add(btnQrOnayla);
-            pnlQr.Controls.Add(lblQrAciklama);
-            pnlQr.Controls.Add(picQr);
-            pnlQr.Location = new Point(24, 274);
-            pnlQr.Name = "pnlQr";
-            pnlQr.Size = new Size(492, 260);
-            pnlQr.TabIndex = 6;
-            pnlQr.Visible = false;
+            pnlKart.BackColor = Color.White;
+            pnlKart.BorderStyle = BorderStyle.FixedSingle;
+            pnlKart.Controls.Add(btnKartOnayla);
+            pnlKart.Controls.Add(mtxtCvv);
+            pnlKart.Controls.Add(lblCvv);
+            pnlKart.Controls.Add(mtxtSonKullanma);
+            pnlKart.Controls.Add(lblSonKullanma);
+            pnlKart.Controls.Add(mtxtKartNo);
+            pnlKart.Controls.Add(lblKartNo);
+            pnlKart.Controls.Add(txtKartSahibi);
+            pnlKart.Controls.Add(lblKartSahibi);
+            pnlKart.Location = new Point(24, 274);
+            pnlKart.Name = "pnlKart";
+            pnlKart.Size = new Size(492, 260);
+            pnlKart.TabIndex = 6;
+            pnlKart.Visible = false;
             // 
-            // picQr
+            // lblKartSahibi
             // 
-            picQr.Location = new Point(161, 12);
-            picQr.Name = "picQr";
-            picQr.Size = new Size(170, 170);
-            picQr.SizeMode = PictureBoxSizeMode.Zoom;
-            picQr.TabIndex = 0;
-            picQr.TabStop = false;
+            lblKartSahibi.AutoSize = true;
+            lblKartSahibi.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblKartSahibi.ForeColor = Color.FromArgb(40, 34, 30);
+            lblKartSahibi.Location = new Point(20, 14);
+            lblKartSahibi.Name = "lblKartSahibi";
+            lblKartSahibi.Size = new Size(125, 15);
+            lblKartSahibi.TabIndex = 0;
+            lblKartSahibi.Text = "Kart Üzerindeki İsim";
             // 
-            // lblQrAciklama
+            // txtKartSahibi
             // 
-            lblQrAciklama.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblQrAciklama.ForeColor = Color.FromArgb(29, 25, 22);
-            lblQrAciklama.Location = new Point(12, 186);
-            lblQrAciklama.Name = "lblQrAciklama";
-            lblQrAciklama.Size = new Size(468, 22);
-            lblQrAciklama.TabIndex = 1;
-            lblQrAciklama.Text = "QR kodu okutun, ödeme onaylanınca butona basın";
-            lblQrAciklama.TextAlign = ContentAlignment.MiddleCenter;
+            txtKartSahibi.BackColor = Color.FromArgb(247, 247, 247);
+            txtKartSahibi.BorderStyle = BorderStyle.FixedSingle;
+            txtKartSahibi.Font = new Font("Segoe UI", 10.5F);
+            txtKartSahibi.Location = new Point(20, 34);
+            txtKartSahibi.Name = "txtKartSahibi";
+            txtKartSahibi.PlaceholderText = "Ad Soyad";
+            txtKartSahibi.Size = new Size(450, 27);
+            txtKartSahibi.TabIndex = 1;
             // 
-            // btnQrOnayla
+            // lblKartNo
             // 
-            btnQrOnayla.BackColor = Color.FromArgb(46, 125, 75);
-            btnQrOnayla.Cursor = Cursors.Hand;
-            btnQrOnayla.FlatAppearance.BorderSize = 0;
-            btnQrOnayla.FlatAppearance.MouseOverBackColor = Color.FromArgb(36, 102, 60);
-            btnQrOnayla.FlatStyle = FlatStyle.Flat;
-            btnQrOnayla.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnQrOnayla.ForeColor = Color.White;
-            btnQrOnayla.Location = new Point(46, 212);
-            btnQrOnayla.Name = "btnQrOnayla";
-            btnQrOnayla.Size = new Size(400, 38);
-            btnQrOnayla.TabIndex = 2;
-            btnQrOnayla.Text = "ÖDEME ALINDI — SİPARİŞİ BİTİR";
-            btnQrOnayla.UseVisualStyleBackColor = false;
-            btnQrOnayla.Click += btnQrOnayla_Click;
+            lblKartNo.AutoSize = true;
+            lblKartNo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblKartNo.ForeColor = Color.FromArgb(40, 34, 30);
+            lblKartNo.Location = new Point(20, 72);
+            lblKartNo.Name = "lblKartNo";
+            lblKartNo.Size = new Size(92, 15);
+            lblKartNo.TabIndex = 2;
+            lblKartNo.Text = "Kart Numarası";
+            // 
+            // mtxtKartNo
+            // 
+            mtxtKartNo.BackColor = Color.FromArgb(247, 247, 247);
+            mtxtKartNo.BorderStyle = BorderStyle.FixedSingle;
+            mtxtKartNo.Font = new Font("Consolas", 11F);
+            mtxtKartNo.Location = new Point(20, 92);
+            mtxtKartNo.Mask = "0000 0000 0000 0000";
+            mtxtKartNo.Name = "mtxtKartNo";
+            mtxtKartNo.Size = new Size(450, 27);
+            mtxtKartNo.TabIndex = 3;
+            // 
+            // lblSonKullanma
+            // 
+            lblSonKullanma.AutoSize = true;
+            lblSonKullanma.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblSonKullanma.ForeColor = Color.FromArgb(40, 34, 30);
+            lblSonKullanma.Location = new Point(20, 130);
+            lblSonKullanma.Name = "lblSonKullanma";
+            lblSonKullanma.Size = new Size(135, 15);
+            lblSonKullanma.TabIndex = 4;
+            lblSonKullanma.Text = "Son Kullanma (AA/YY)";
+            // 
+            // mtxtSonKullanma
+            // 
+            mtxtSonKullanma.BackColor = Color.FromArgb(247, 247, 247);
+            mtxtSonKullanma.BorderStyle = BorderStyle.FixedSingle;
+            mtxtSonKullanma.Font = new Font("Consolas", 11F);
+            mtxtSonKullanma.Location = new Point(20, 150);
+            mtxtSonKullanma.Mask = "00/00";
+            mtxtSonKullanma.Name = "mtxtSonKullanma";
+            mtxtSonKullanma.Size = new Size(210, 27);
+            mtxtSonKullanma.TabIndex = 5;
+            // 
+            // lblCvv
+            // 
+            lblCvv.AutoSize = true;
+            lblCvv.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblCvv.ForeColor = Color.FromArgb(40, 34, 30);
+            lblCvv.Location = new Point(260, 130);
+            lblCvv.Name = "lblCvv";
+            lblCvv.Size = new Size(32, 15);
+            lblCvv.TabIndex = 6;
+            lblCvv.Text = "CVV";
+            // 
+            // mtxtCvv
+            // 
+            mtxtCvv.BackColor = Color.FromArgb(247, 247, 247);
+            mtxtCvv.BorderStyle = BorderStyle.FixedSingle;
+            mtxtCvv.Font = new Font("Consolas", 11F);
+            mtxtCvv.Location = new Point(260, 150);
+            mtxtCvv.Mask = "000";
+            mtxtCvv.Name = "mtxtCvv";
+            mtxtCvv.Size = new Size(210, 27);
+            mtxtCvv.TabIndex = 7;
+            // 
+            // btnKartOnayla
+            // 
+            btnKartOnayla.BackColor = Color.FromArgb(46, 125, 75);
+            btnKartOnayla.Cursor = Cursors.Hand;
+            btnKartOnayla.FlatAppearance.BorderSize = 0;
+            btnKartOnayla.FlatAppearance.MouseOverBackColor = Color.FromArgb(36, 102, 60);
+            btnKartOnayla.FlatStyle = FlatStyle.Flat;
+            btnKartOnayla.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnKartOnayla.ForeColor = Color.White;
+            btnKartOnayla.Location = new Point(20, 198);
+            btnKartOnayla.Name = "btnKartOnayla";
+            btnKartOnayla.Size = new Size(450, 44);
+            btnKartOnayla.TabIndex = 8;
+            btnKartOnayla.Text = "KARTLA ÖDE — SİPARİŞİ BİTİR";
+            btnKartOnayla.UseVisualStyleBackColor = false;
+            btnKartOnayla.Click += btnKartOnayla_Click;
             // 
             // btnIptal
             // 
@@ -233,9 +313,9 @@
             BackColor = Color.FromArgb(250, 247, 242);
             ClientSize = new Size(540, 590);
             Controls.Add(btnIptal);
-            Controls.Add(pnlQr);
+            Controls.Add(pnlKart);
             Controls.Add(lblYonlendirme);
-            Controls.Add(btnPosQr);
+            Controls.Add(btnKart);
             Controls.Add(btnNakit);
             Controls.Add(lblSecimBaslik);
             Controls.Add(pnlOzet);
@@ -251,8 +331,8 @@
             pnlUst.PerformLayout();
             pnlOzet.ResumeLayout(false);
             pnlOzet.PerformLayout();
-            pnlQr.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)picQr).EndInit();
+            pnlKart.ResumeLayout(false);
+            pnlKart.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -266,12 +346,18 @@
         private Label lblTutar;
         private Label lblSecimBaslik;
         private Button btnNakit;
-        private Button btnPosQr;
+        private Button btnKart;
         private Label lblYonlendirme;
-        private Panel pnlQr;
-        private PictureBox picQr;
-        private Label lblQrAciklama;
-        private Button btnQrOnayla;
+        private Panel pnlKart;
+        private Label lblKartSahibi;
+        private TextBox txtKartSahibi;
+        private Label lblKartNo;
+        private MaskedTextBox mtxtKartNo;
+        private Label lblSonKullanma;
+        private MaskedTextBox mtxtSonKullanma;
+        private Label lblCvv;
+        private MaskedTextBox mtxtCvv;
+        private Button btnKartOnayla;
         private Button btnIptal;
     }
 }

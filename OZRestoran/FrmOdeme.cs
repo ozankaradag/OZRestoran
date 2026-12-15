@@ -24,10 +24,6 @@
         {
             lblSiparisBilgi.Text = $"Sipariş #{_siparisId}  •  {_masaAdi}";
             lblTutar.Text = $"{_tutar:N2} ₺";
-
-            string qrYolu = Path.Combine(Application.StartupPath, "Assets", "Images", "odeme_qr.png");
-            if (File.Exists(qrYolu))
-                picQr.Image = Image.FromFile(qrYolu);
         }
 
         private void btnNakit_Click(object sender, EventArgs e)
@@ -38,16 +34,32 @@
             Close();
         }
 
-        private void btnPosQr_Click(object sender, EventArgs e)
+        private void btnKart_Click(object sender, EventArgs e)
         {
             lblYonlendirme.Visible = false;
-            pnlQr.Visible = true;
+            pnlKart.Visible = true;
+            txtKartSahibi.Focus();
         }
 
-        private void btnQrOnayla_Click(object sender, EventArgs e)
+        private void btnKartOnayla_Click(object sender, EventArgs e)
         {
-            SecilenOdemeYontemi = "POS / QR";
-            MessageBox.Show($"Sipariş #{_siparisId} için {_tutar:N2} ₺ POS / QR ödemesi onaylandı.", "Ödeme Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (string.IsNullOrWhiteSpace(txtKartSahibi.Text) ||
+                !mtxtKartNo.MaskCompleted ||
+                !mtxtSonKullanma.MaskCompleted ||
+                !mtxtCvv.MaskCompleted)
+            {
+                MessageBox.Show("Lütfen tüm kart bilgilerini eksiksiz girin.", "Eksik Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!int.TryParse(mtxtSonKullanma.Text[..2], out int ay) || ay < 1 || ay > 12)
+            {
+                MessageBox.Show("Son kullanma ay değeri 01 ile 12 arasında olmalıdır.", "Geçersiz Tarih", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            SecilenOdemeYontemi = "Kredi Kartı";
+            MessageBox.Show($"Sipariş #{_siparisId} için {_tutar:N2} ₺ kredi kartı ödemesi onaylandı.", "Ödeme Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK;
             Close();
         }
