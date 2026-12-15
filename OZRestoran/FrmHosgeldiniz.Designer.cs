@@ -119,17 +119,16 @@
             // 
             // btnCikis
             // 
-            btnCikis.BackColor = Color.FromArgb(29, 25, 22);
+            btnCikis.BackColor = Color.FromArgb(165, 46, 42);
             btnCikis.Cursor = Cursors.Hand;
-            btnCikis.FlatAppearance.BorderColor = Color.FromArgb(72, 62, 54);
-            btnCikis.FlatAppearance.BorderSize = 1;
-            btnCikis.FlatAppearance.MouseOverBackColor = Color.FromArgb(46, 40, 35);
+            btnCikis.FlatAppearance.BorderSize = 0;
+            btnCikis.FlatAppearance.MouseOverBackColor = Color.FromArgb(196, 56, 50);
             btnCikis.FlatStyle = FlatStyle.Flat;
-            btnCikis.Font = new Font("Segoe UI", 8.5F);
-            btnCikis.ForeColor = Color.FromArgb(156, 142, 128);
-            btnCikis.Location = new Point(24, 526);
+            btnCikis.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnCikis.ForeColor = Color.White;
+            btnCikis.Location = new Point(44, 506);
             btnCikis.Name = "btnCikis";
-            btnCikis.Size = new Size(88, 32);
+            btnCikis.Size = new Size(132, 42);
             btnCikis.TabIndex = 4;
             btnCikis.Text = "Çıkış";
             btnCikis.UseVisualStyleBackColor = false;
@@ -137,17 +136,17 @@
             // 
             // btnYetkiliGiris
             // 
-            btnYetkiliGiris.BackColor = Color.FromArgb(29, 25, 22);
+            btnYetkiliGiris.BackColor = Color.FromArgb(52, 44, 38);
             btnYetkiliGiris.Cursor = Cursors.Hand;
-            btnYetkiliGiris.FlatAppearance.BorderColor = Color.FromArgb(72, 62, 54);
+            btnYetkiliGiris.FlatAppearance.BorderColor = Color.FromArgb(200, 122, 40);
             btnYetkiliGiris.FlatAppearance.BorderSize = 1;
-            btnYetkiliGiris.FlatAppearance.MouseOverBackColor = Color.FromArgb(46, 40, 35);
+            btnYetkiliGiris.FlatAppearance.MouseOverBackColor = Color.FromArgb(72, 59, 49);
             btnYetkiliGiris.FlatStyle = FlatStyle.Flat;
-            btnYetkiliGiris.Font = new Font("Segoe UI", 8.5F);
-            btnYetkiliGiris.ForeColor = Color.FromArgb(156, 142, 128);
-            btnYetkiliGiris.Location = new Point(296, 526);
+            btnYetkiliGiris.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnYetkiliGiris.ForeColor = Color.FromArgb(245, 226, 196);
+            btnYetkiliGiris.Location = new Point(224, 506);
             btnYetkiliGiris.Name = "btnYetkiliGiris";
-            btnYetkiliGiris.Size = new Size(120, 32);
+            btnYetkiliGiris.Size = new Size(172, 42);
             btnYetkiliGiris.TabIndex = 5;
             btnYetkiliGiris.Text = "Yetkili Girişi";
             btnYetkiliGiris.UseVisualStyleBackColor = false;
