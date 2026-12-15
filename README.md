@@ -8,7 +8,8 @@ C# Windows Forms (`.NET 10`) ve SQL Server LocalDB (`Microsoft.Data.SqlClient`) 
 - **`FrmGiris`**: `Yetkili Girişi` butonuna basılınca açılan ayrı kullanıcı adı/şifre giriş penceresi.
 - **`FrmMenu`**: 7 kategorili (`Çorbalar`, `Ana Yemekler`, `Izgaralar`, `Atıştırmalıklar`, `Tatlılar`, `Sıcak İçecekler`, `Soğuk İçecekler`) görselli menü ekranı.
 - **`FrmSiparis`**: Masa veya paket siparişi oluşturma, adet seçimi, sepet yönetimi ve anlık toplam tutar hesaplama ekranı.
-- **`FrmSiparisDetay`**: Yetkili kullanıcılar için özet kartlar, durum filtresi, sipariş içeriği görüntüleme, **Siparişi Bitir** ile ödeme ekranı açma, `İptal Et` ve `Siparişi Sil` ekranı.
+- **`FrmSiparisDetay`**: Yetkili kullanıcılar için özet kartlar, durum filtresi, `Masalar` haritasına geçiş, sipariş içeriği görüntüleme, **Siparişi Bitir** ile ödeme ekranı açma, `İptal Et` ve `Siparişi Sil` ekranı.
+- **`FrmMasalar`**: `Masa 1` – `Masa 10` için canlı **BOŞ (yeşil)** / **DOLU + açık hesap tutarı (kırmızı)** görsel masa haritası (masaya tıklayınca o masa seçili olarak `FrmSiparis` açılır).
 - **`FrmOdeme`**: Siparişi bitirirken açılan ödeme penceresi (`Nakit Ödeme` ile anında tamamlama; `POS Makinesi / QR` ile ekranda QR kod gösterip onaylama).
 
 ## Veritabanı

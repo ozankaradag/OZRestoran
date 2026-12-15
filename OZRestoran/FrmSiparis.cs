@@ -6,11 +6,17 @@ namespace OZRestoran
     public partial class FrmSiparis : Form
     {
         private readonly DataTable sepetTablo = new DataTable();
+        private readonly string? _baslangicMasa;
         private decimal toplamTutar = 0;
 
         public FrmSiparis()
         {
             InitializeComponent();
+        }
+
+        public FrmSiparis(string masaAdi) : this()
+        {
+            _baslangicMasa = masaAdi;
         }
 
         private void FrmSiparis_Load(object sender, EventArgs e)
@@ -31,7 +37,11 @@ namespace OZRestoran
             dgvSepet.Columns[3].DefaultCellStyle.Format = "N2";
             dgvSepet.Columns[3].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
 
-            cmbMasa.SelectedIndex = 0;
+            if (!string.IsNullOrEmpty(_baslangicMasa) && cmbMasa.Items.Contains(_baslangicMasa))
+                cmbMasa.SelectedItem = _baslangicMasa;
+            else
+                cmbMasa.SelectedIndex = 0;
+
             cmbKategori.SelectedIndex = 0;
         }
 

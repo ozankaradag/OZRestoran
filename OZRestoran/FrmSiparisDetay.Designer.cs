@@ -47,6 +47,7 @@
             btnIptalEt = new Button();
             btnSiparisiBitir = new Button();
             btnYeniSiparis = new Button();
+            btnMasalar = new Button();
             btnYenile = new Button();
             cmbDurumFiltre = new ComboBox();
             lblDurum = new Label();
@@ -132,6 +133,7 @@
             pnlAna.Controls.Add(btnIptalEt);
             pnlAna.Controls.Add(btnSiparisiBitir);
             pnlAna.Controls.Add(btnYeniSiparis);
+            pnlAna.Controls.Add(btnMasalar);
             pnlAna.Controls.Add(btnYenile);
             pnlAna.Controls.Add(cmbDurumFiltre);
             pnlAna.Controls.Add(lblDurum);
@@ -262,7 +264,7 @@
             cmbDurumFiltre.Items.AddRange(new object[] { "Tümü", "Hazırlanıyor", "Tamamlandı", "İptal" });
             cmbDurumFiltre.Location = new Point(82, 122);
             cmbDurumFiltre.Name = "cmbDurumFiltre";
-            cmbDurumFiltre.Size = new Size(148, 25);
+            cmbDurumFiltre.Size = new Size(144, 25);
             cmbDurumFiltre.TabIndex = 4;
             cmbDurumFiltre.SelectedIndexChanged += cmbDurumFiltre_SelectedIndexChanged;
             // 
@@ -276,13 +278,30 @@
             btnYenile.FlatStyle = FlatStyle.Flat;
             btnYenile.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnYenile.ForeColor = Color.FromArgb(29, 25, 22);
-            btnYenile.Location = new Point(242, 116);
+            btnYenile.Location = new Point(236, 116);
             btnYenile.Name = "btnYenile";
-            btnYenile.Size = new Size(94, 38);
+            btnYenile.Size = new Size(86, 38);
             btnYenile.TabIndex = 5;
             btnYenile.Text = "Yenile";
             btnYenile.UseVisualStyleBackColor = false;
             btnYenile.Click += btnYenile_Click;
+            // 
+            // btnMasalar
+            // 
+            btnMasalar.BackColor = Color.FromArgb(29, 25, 22);
+            btnMasalar.Cursor = Cursors.Hand;
+            btnMasalar.FlatAppearance.BorderSize = 0;
+            btnMasalar.FlatAppearance.MouseOverBackColor = Color.FromArgb(52, 45, 39);
+            btnMasalar.FlatStyle = FlatStyle.Flat;
+            btnMasalar.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnMasalar.ForeColor = Color.FromArgb(245, 236, 222);
+            btnMasalar.Location = new Point(334, 116);
+            btnMasalar.Name = "btnMasalar";
+            btnMasalar.Size = new Size(100, 38);
+            btnMasalar.TabIndex = 6;
+            btnMasalar.Text = "Masalar";
+            btnMasalar.UseVisualStyleBackColor = false;
+            btnMasalar.Click += btnMasalar_Click;
             // 
             // btnYeniSiparis
             // 
@@ -508,6 +527,7 @@
         private Label lblDurum;
         private ComboBox cmbDurumFiltre;
         private Button btnYenile;
+        private Button btnMasalar;
         private Button btnYeniSiparis;
         private Button btnSiparisiBitir;
         private Button btnIptalEt;

@@ -7,6 +7,9 @@
     <Compile Update="FrmHosgeldiniz.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="FrmMasalar.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="FrmMenu.cs">
       <SubType>Form</SubType>
     </Compile>

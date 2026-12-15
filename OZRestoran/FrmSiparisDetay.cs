@@ -110,6 +110,13 @@ namespace OZRestoran
             SiparisleriYukle();
         }
 
+        private void btnMasalar_Click(object sender, EventArgs e)
+        {
+            using FrmMasalar masalarForm = new FrmMasalar();
+            masalarForm.ShowDialog();
+            SiparisleriYukle();
+        }
+
         private void btnYeniSiparis_Click(object sender, EventArgs e)
         {
             using FrmSiparis siparisForm = new FrmSiparis();
