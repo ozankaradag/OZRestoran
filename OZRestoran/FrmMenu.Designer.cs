@@ -350,8 +350,8 @@
             dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F);
             dataGridViewCellStyle3.ForeColor = Color.FromArgb(35, 30, 26);
             dataGridViewCellStyle3.Padding = new Padding(8, 4, 8, 4);
-            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(250, 238, 222);
-            dataGridViewCellStyle3.SelectionForeColor = Color.FromArgb(29, 25, 22);
+            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(200, 122, 40);
+            dataGridViewCellStyle3.SelectionForeColor = Color.White;
             dgvUrunler.DefaultCellStyle = dataGridViewCellStyle3;
             dgvUrunler.EnableHeadersVisualStyles = false;
             dgvUrunler.GridColor = Color.FromArgb(232, 226, 218);

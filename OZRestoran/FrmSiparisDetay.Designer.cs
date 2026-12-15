@@ -410,8 +410,8 @@
             dataGridViewCellStyle3.Font = new Font("Segoe UI", 9.5F);
             dataGridViewCellStyle3.ForeColor = Color.FromArgb(35, 30, 26);
             dataGridViewCellStyle3.Padding = new Padding(6, 4, 6, 4);
-            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(250, 238, 222);
-            dataGridViewCellStyle3.SelectionForeColor = Color.FromArgb(29, 25, 22);
+            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(200, 122, 40);
+            dataGridViewCellStyle3.SelectionForeColor = Color.White;
             dgvSiparisler.DefaultCellStyle = dataGridViewCellStyle3;
             dgvSiparisler.EnableHeadersVisualStyles = false;
             dgvSiparisler.GridColor = Color.FromArgb(232, 226, 218);
@@ -464,8 +464,8 @@
             dataGridViewCellStyle6.Font = new Font("Segoe UI", 9.5F);
             dataGridViewCellStyle6.ForeColor = Color.FromArgb(35, 30, 26);
             dataGridViewCellStyle6.Padding = new Padding(6, 4, 6, 4);
-            dataGridViewCellStyle6.SelectionBackColor = Color.FromArgb(250, 238, 222);
-            dataGridViewCellStyle6.SelectionForeColor = Color.FromArgb(29, 25, 22);
+            dataGridViewCellStyle6.SelectionBackColor = Color.FromArgb(200, 122, 40);
+            dataGridViewCellStyle6.SelectionForeColor = Color.White;
             dgvSiparisIcerik.DefaultCellStyle = dataGridViewCellStyle6;
             dgvSiparisIcerik.EnableHeadersVisualStyles = false;
             dgvSiparisIcerik.GridColor = Color.FromArgb(232, 226, 218);
