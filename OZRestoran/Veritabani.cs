@@ -4,25 +4,30 @@ namespace OZRestoran
 {
     public static class Veritabani
     {
+        // Programın çalıştığı klasördeki RestoranDB.mdf dosya yolunu döndürür
         public static string MdfYolu => Path.Combine(Application.StartupPath, "RestoranDB.mdf");
 
+        // LocalDB veritabanı dosyasına doğrudan bağlanmak için bağlantı cümlesi
         private static string BaglantiCumlesi =>
             $"Server=(LocalDB)\\MSSQLLocalDB;AttachDbFilename={MdfYolu};Integrated Security=True;Connect Timeout=30;TrustServerCertificate=True;";
 
+        // Yeni bir SQL Server bağlantısı oluşturup açık hâlde döndürür
         public static SqlConnection BaglantiAc()
         {
             SqlConnection baglanti = new SqlConnection(BaglantiCumlesi);
-            baglanti.Open();
+            baglanti.Open(); // Veritabanı bağlantısını açar
             return baglanti;
         }
 
+        // Eksikse veritabanı dosyasını ve 4 ana tabloyu oluşturup başlangıç verilerini yükler
         public static void VeritabaniHazirla()
         {
-            if (!File.Exists(MdfYolu))
+            if (!File.Exists(MdfYolu)) // RestoranDB.mdf yoksa sıfırdan oluşturur
                 MdfOlustur();
 
-            using SqlConnection baglanti = BaglantiAc();
+            using SqlConnection baglanti = BaglantiAc(); // İşlem bitince bağlantıyı otomatik kapatır
 
+            // 4 tabloyu (yoksa) oluşturan ve eski sürümlerdeki sütun farklarını güncelleyen SQL
             string tablolarSql = @"
                 IF OBJECT_ID('Kullanicilar', 'U') IS NULL
                 CREATE TABLE Kullanicilar (
@@ -70,35 +75,39 @@ namespace OZRestoran
                     ALTER TABLE Kullanicilar DROP COLUMN Rol;";
 
             using (SqlCommand cmd = new SqlCommand(tablolarSql, baglanti))
-                cmd.ExecuteNonQuery();
+                cmd.ExecuteNonQuery(); // Tablo oluşturma ve güncelleme sorgusunu çalıştırır
 
-            BaslangicVerileriniEkle(baglanti);
+            BaslangicVerileriniEkle(baglanti); // Kullanıcılar ve ürünler boşsa varsayılan kayıtları ekler
         }
 
+        // LocalDB master üzerinden boş .mdf ve .ldf dosyalarını oluşturup kilitsiz bırakır
         private static void MdfOlustur()
         {
-            string geciciAd = "OZInit_" + Guid.NewGuid().ToString("N")[..8];
-            string logYolu = Path.Combine(Application.StartupPath, "RestoranDB_log.ldf");
+            string geciciAd = "OZInit_" + Guid.NewGuid().ToString("N")[..8]; // Çakışmayı önlemek için geçici veritabanı adı
+            string logYolu = Path.Combine(Application.StartupPath, "RestoranDB_log.ldf"); // Log dosyasının tam yolu
             string masterCumle = "Server=(LocalDB)\\MSSQLLocalDB;Database=master;Integrated Security=True;Connect Timeout=30;TrustServerCertificate=True;";
 
             using SqlConnection master = new SqlConnection(masterCumle);
-            master.Open();
+            master.Open(); // Master sistem veritabanına bağlanır
 
+            // Belirtilen dosya yolunda fiziksel .mdf ve .ldf dosyalarını oluşturur
             string olusturSql = $@"
                 CREATE DATABASE [{geciciAd}]
                 ON (NAME = N'RestoranDB', FILENAME = N'{MdfYolu.Replace("'", "''")}')
                 LOG ON (NAME = N'RestoranDB_log', FILENAME = N'{logYolu.Replace("'", "''")}');";
 
             using (SqlCommand cmd = new SqlCommand(olusturSql, master))
-                cmd.ExecuteNonQuery();
+                cmd.ExecuteNonQuery(); // Veritabanı dosyalarını diske yazar
 
+            // Dosyaların AttachDbFilename ile açılabilmesi için geçici veritabanını ayırır
             string ayirSql = $"ALTER DATABASE [{geciciAd}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; EXEC sp_detach_db N'{geciciAd}', 'true';";
             using (SqlCommand cmd = new SqlCommand(ayirSql, master))
                 cmd.ExecuteNonQuery();
 
-            SqlConnection.ClearAllPools();
+            SqlConnection.ClearAllPools(); // Açık kalan bağlantı havuzunu temizler
         }
 
+        // Tablolar ilk kez oluştuğunda hazır kullanıcıları ve 7 kategorideki 28 menü ürününü ekler
         private static void BaslangicVerileriniEkle(SqlConnection baglanti)
         {
             string seedSql = @"
@@ -139,7 +148,7 @@ namespace OZRestoran
                     (N'Soğuk İçecekler', N'Şalgam Suyu', 55.00, N'Adana usulü soğuk acılı veya acısız şalgam');";
 
             using SqlCommand cmd = new SqlCommand(seedSql, baglanti);
-            cmd.ExecuteNonQuery();
+            cmd.ExecuteNonQuery(); // Başlangıç kayıtlarını veritabanına yazar
         }
     }
 }
