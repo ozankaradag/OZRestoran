@@ -1,6 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
-
-namespace OZRestoran
+﻿namespace OZRestoran
 {
     public partial class FrmHosgeldiniz : Form
     {
@@ -18,11 +16,6 @@ namespace OZRestoran
             if (File.Exists(logoYol)) picLogo.Image = Image.FromFile(logoYol);
         }
 
-        private void chkSifreGoster_CheckedChanged(object sender, EventArgs e)
-        {
-            txtSifre.UseSystemPasswordChar = !chkSifreGoster.Checked;
-        }
-
         private void btnMusteriSiparis_Click(object sender, EventArgs e)
         {
             this.Hide();
@@ -31,33 +24,15 @@ namespace OZRestoran
             this.Show();
         }
 
-        private void btnGirisYap_Click(object sender, EventArgs e)
+        private void btnYetkiliGiris_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtKullaniciAdi.Text) || string.IsNullOrWhiteSpace(txtSifre.Text))
+            using FrmGiris girisForm = new FrmGiris();
+            if (girisForm.ShowDialog() == DialogResult.OK)
             {
-                MessageBox.Show("Lütfen kullanıcı adı ve şifre girin.", "Eksik Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            using SqlConnection baglanti = Veritabani.BaglantiAc();
-            using SqlCommand cmd = new SqlCommand("SELECT KullaniciAdi FROM Kullanicilar WHERE KullaniciAdi=@k AND Sifre=@s", baglanti);
-            cmd.Parameters.AddWithValue("@k", txtKullaniciAdi.Text.Trim());
-            cmd.Parameters.AddWithValue("@s", txtSifre.Text);
-
-            using SqlDataReader dr = cmd.ExecuteReader();
-            if (dr.Read())
-            {
-                string kullaniciAdi = dr.GetString(0);
-                txtSifre.Clear();
-
                 this.Hide();
-                using FrmSiparisDetay detayForm = new FrmSiparisDetay(kullaniciAdi);
+                using FrmSiparisDetay detayForm = new FrmSiparisDetay(girisForm.GirisYapanKullanici);
                 detayForm.ShowDialog();
                 this.Show();
-            }
-            else
-            {
-                MessageBox.Show("Kullanıcı adı veya şifre hatalı!", "Giriş Başarısız", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

@@ -4,7 +4,8 @@ C# Windows Forms (`.NET 10`) ve SQL Server LocalDB (`Microsoft.Data.SqlClient`) 
 
 ## Ekranlar
 
-- **`FrmHosgeldiniz`**: Müşteri için şifresiz menü/sipariş girişi ve aynı formda `Admin & Personel Girişi` ekranı.
+- **`FrmHosgeldiniz`**: Müşteri için sade açılış ekranı (menüye/siparişe şifresiz geçiş; köşede küçük `Yetkili Girişi` butonu).
+- **`FrmGiris`**: `Yetkili Girişi` butonuna basılınca açılan ayrı kullanıcı adı/şifre giriş penceresi.
 - **`FrmMenu`**: 7 kategorili (`Çorbalar`, `Ana Yemekler`, `Izgaralar`, `Atıştırmalıklar`, `Tatlılar`, `Sıcak İçecekler`, `Soğuk İçecekler`) görselli menü ekranı.
 - **`FrmSiparis`**: Masa veya paket siparişi oluşturma, adet seçimi, sepet yönetimi ve anlık toplam tutar hesaplama ekranı.
 - **`FrmSiparisDetay`**: Yetkili kullanıcılar için özet kartlar, durum filtresi, sipariş içeriği görüntüleme, **Siparişi Bitir** ile ödeme ekranı açma, `İptal Et` ve `Siparişi Sil` ekranı.
