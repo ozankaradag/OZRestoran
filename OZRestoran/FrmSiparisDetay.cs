@@ -12,28 +12,25 @@ namespace OZRestoran
             InitializeComponent(); // Form üzerindeki özet kartları, butonları ve tabloları oluşturur
         }
 
-        // Giriş ekranından gelen kullanıcı adını alarak formu başlatır
-        public FrmSiparisDetay(string kullaniciAdi) : this()
+        public FrmSiparisDetay(string kullaniciAdi) : this() // Giriş yapan kullanıcı adıyla formu başlatır
         {
             _kullaniciAdi = kullaniciAdi;
         }
 
-        // Form açılışında hoş geldiniz yazısını günceller ve Tümü filtresiyle siparişleri listeler
-        private void FrmSiparisDetay_Load(object sender, EventArgs e)
+        private void FrmSiparisDetay_Load(object sender, EventArgs e) // Açılışta hoş geldiniz yazar ve Tümü filtresini seçer
         {
             lblKullanici.Text = $"Hoş geldiniz, {_kullaniciAdi}";
-            cmbDurumFiltre.SelectedIndex = 0; // İlk öğe seçilince SelectedIndexChanged üzerinden liste yüklenir
+            cmbDurumFiltre.SelectedIndex = 0; // İlk seçim yapılınca otomatik olarak sipariş listesi yüklenir
         }
 
-        // Seçili durum filtresine göre siparişleri, üst özet kartlarını ve ilk sipariş içeriğini yükler
-        private void SiparisleriYukle()
+        private void SiparisleriYukle() // Sipariş listesini, üst özet kartlarını ve ilk siparişin içeriğini yükler
         {
             using SqlConnection baglanti = Veritabani.BaglantiAc();
 
             string sorgu = "SELECT Id AS [No], MasaAdi AS [Masa], Tarih, ToplamTutar AS [Toplam (₺)], Durum, OdemeYontemi AS [Ödeme] FROM Siparisler";
-            if (cmbDurumFiltre.Text != "Tümü") // Tümü seçili değilse duruma göre filtre uygular
+            if (cmbDurumFiltre.Text != "Tümü") // Tümü dışındaki durumlarda WHERE filtresi ekler
                 sorgu += " WHERE Durum=@durum";
-            sorgu += " ORDER BY Id DESC"; // En son verilen siparişi en üstte gösterir
+            sorgu += " ORDER BY Id DESC"; // En yeni siparişi en üstte gösterir
 
             using SqlDataAdapter da = new SqlDataAdapter(sorgu, baglanti);
             if (cmbDurumFiltre.Text != "Tümü")
@@ -43,50 +40,46 @@ namespace OZRestoran
             da.Fill(dt);
             dgvSiparisler.DataSource = dt; // Sol taraftaki Sipariş Listesi tablosunu doldurur
 
-            // Sol tablo sütun genişliklerini ve sayı/tarih biçimlerini ayarlar
-            dgvSiparisler.Columns[0].FillWeight = 9;
+            dgvSiparisler.Columns[0].FillWeight = 9; // No sütun genişliği
             dgvSiparisler.Columns[0].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dgvSiparisler.Columns[1].FillWeight = 15;
-            dgvSiparisler.Columns[2].FillWeight = 25;
-            dgvSiparisler.Columns[2].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
-            dgvSiparisler.Columns[3].FillWeight = 17;
+            dgvSiparisler.Columns[1].FillWeight = 15; // Masa sütun genişliği
+            dgvSiparisler.Columns[2].FillWeight = 25; // Tarih sütun genişliği
+            dgvSiparisler.Columns[2].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm"; // Tarih ve saat biçimi
+            dgvSiparisler.Columns[3].FillWeight = 17; // Toplam sütun genişliği
             dgvSiparisler.Columns[3].DefaultCellStyle.Format = "N2";
             dgvSiparisler.Columns[3].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-            dgvSiparisler.Columns[4].FillWeight = 18;
-            dgvSiparisler.Columns[5].FillWeight = 16;
+            dgvSiparisler.Columns[4].FillWeight = 18; // Durum sütun genişliği
+            dgvSiparisler.Columns[5].FillWeight = 16; // Ödeme sütun genişliği
 
-            // Üstteki 3 özet kart için toplam sipariş, hazırlanan adet ve iptalsiz ciroyu hesaplar
             using SqlCommand ozetCmd = new SqlCommand(
                 "SELECT COUNT(*), ISNULL(SUM(CASE WHEN Durum = N'Hazırlanıyor' THEN 1 ELSE 0 END), 0), ISNULL(SUM(CASE WHEN Durum <> N'İptal' THEN ToplamTutar ELSE 0 END), 0) FROM Siparisler",
                 baglanti);
-            using SqlDataReader dr = ozetCmd.ExecuteReader();
+            using SqlDataReader dr = ozetCmd.ExecuteReader(); // Üstteki 3 özet kartın değerlerini SQL'den okur
             if (dr.Read())
             {
-                lblToplamSiparis.Text = dr.GetInt32(0).ToString();
-                lblAktifSiparis.Text = dr.GetInt32(1).ToString();
-                lblToplamCiro.Text = $"{dr.GetDecimal(2):#,##0.00} ₺";
+                lblToplamSiparis.Text = dr.GetInt32(0).ToString(); // Toplam sipariş sayısı
+                lblAktifSiparis.Text = dr.GetInt32(1).ToString(); // Hazırlanan sipariş sayısı
+                lblToplamCiro.Text = $"{dr.GetDecimal(2):#,##0.00} ₺"; // İptaller hariç toplam ciro
             }
 
             if (dgvSiparisler.Rows.Count == 0)
-                dgvSiparisIcerik.DataSource = null; // Hiç sipariş yoksa sağdaki içerik tablosunu boşaltır
+                dgvSiparisIcerik.DataSource = null; // Liste boşsa sağdaki içerik tablosunu temizler
             else
-                SiparisIcerikYukle(Convert.ToInt32(dgvSiparisler.Rows[0].Cells["No"].Value)); // İlk satırdaki siparişin ürünlerini gösterir
+                SiparisIcerikYukle(Convert.ToInt32(dgvSiparisler.Rows[0].Cells["No"].Value)); // İlk siparişin ürünlerini sağda gösterir
         }
 
-        // Seçili sipariş numarasına ait ürünleri SiparisDetay tablosundan çekip sağ tabloya yazar
-        private void SiparisIcerikYukle(int siparisId)
+        private void SiparisIcerikYukle(int siparisId) // Seçili siparişin ürün satırlarını SiparisDetay'dan çeker
         {
             using SqlConnection baglanti = Veritabani.BaglantiAc();
             using SqlDataAdapter da = new SqlDataAdapter(
                 "SELECT UrunAdi AS [Ürün Adı], Adet, BirimFiyat AS [Birim Fiyat (₺)], AraToplam AS [Ara Toplam (₺)] FROM SiparisDetay WHERE SiparisId=@id",
                 baglanti);
-            da.SelectCommand.Parameters.AddWithValue("@id", siparisId); // Seçili sipariş Id'sini parametre verir
+            da.SelectCommand.Parameters.AddWithValue("@id", siparisId); // Seçili sipariş numarasını parametre verir
 
             DataTable dt = new DataTable();
             da.Fill(dt);
-            dgvSiparisIcerik.DataSource = dt;
+            dgvSiparisIcerik.DataSource = dt; // Sağdaki içerik tablosuna bağlar
 
-            // Sağ tablo sütun genişliklerini ve hizalamalarını ayarlar
             dgvSiparisIcerik.Columns[0].FillWeight = 36;
             dgvSiparisIcerik.Columns[1].FillWeight = 12;
             dgvSiparisIcerik.Columns[1].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -98,8 +91,7 @@ namespace OZRestoran
             dgvSiparisIcerik.Columns[3].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         }
 
-        // Sol listede başka bir siparişe tıklanınca sağdaki ürün detaylarını yeniler
-        private void dgvSiparisler_SelectionChanged(object sender, EventArgs e)
+        private void dgvSiparisler_SelectionChanged(object sender, EventArgs e) // Soldan başka sipariş seçilince sağdaki içeriği yeniler
         {
             if (dgvSiparisler.CurrentRow == null || dgvSiparisler.CurrentRow.Cells["No"].Value == null)
                 return;
@@ -108,36 +100,31 @@ namespace OZRestoran
             SiparisIcerikYukle(siparisId);
         }
 
-        // Durum filtresi kutusu değişince listeyi yeniden getirir
-        private void cmbDurumFiltre_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbDurumFiltre_SelectedIndexChanged(object sender, EventArgs e) // Durum filtresi değişince listeyi yeniler
         {
             SiparisleriYukle();
         }
 
-        // Yenile butonuna basınca sipariş listesini günceller
-        private void btnYenile_Click(object sender, EventArgs e)
+        private void btnYenile_Click(object sender, EventArgs e) // Yenile butonuna basınca listeyi günceller
         {
             SiparisleriYukle();
         }
 
-        // Masalar butonuna basınca 10 masalık canlı Boş/Dolu haritasını açar
-        private void btnMasalar_Click(object sender, EventArgs e)
+        private void btnMasalar_Click(object sender, EventArgs e) // 10 masalık canlı Boş/Dolu haritasını açar
         {
             using FrmMasalar masalarForm = new FrmMasalar();
             masalarForm.ShowDialog();
-            SiparisleriYukle(); // Haritada yeni sipariş eklendiyse listeyi yeniler
+            SiparisleriYukle(); // Masa haritasında sipariş verildiyse listeyi yeniler
         }
 
-        // + Yeni Sipariş butonuna basınca sipariş oluşturma ekranını açar
-        private void btnYeniSiparis_Click(object sender, EventArgs e)
+        private void btnYeniSiparis_Click(object sender, EventArgs e) // Yeni sipariş oluşturma formunu açar
         {
             using FrmSiparis siparisForm = new FrmSiparis();
             siparisForm.ShowDialog();
             SiparisleriYukle();
         }
 
-        // Siparişi Bitir butonuna basınca ödeme ekranını açar ve seçilen yöntemle siparişi kapatır
-        private void btnSiparisiBitir_Click(object sender, EventArgs e)
+        private void btnSiparisiBitir_Click(object sender, EventArgs e) // Ödeme ekranını açıp seçilen yöntemle siparişi kapatır
         {
             if (dgvSiparisler.CurrentRow == null)
             {
@@ -150,31 +137,28 @@ namespace OZRestoran
             decimal toplamTutar = Convert.ToDecimal(dgvSiparisler.CurrentRow.Cells["Toplam (₺)"].Value);
             string durum = dgvSiparisler.CurrentRow.Cells["Durum"].Value?.ToString() ?? "";
 
-            // Zaten bitmiş veya iptal edilmiş sipariş için tekrar ödeme alınmasını engeller
-            if (durum == "Tamamlandı" || durum == "İptal")
+            if (durum == "Tamamlandı" || durum == "İptal") // Zaten kapanmış siparişten tekrar ödeme alınmasını engeller
             {
                 MessageBox.Show($"Bu sipariş zaten '{durum}' durumunda.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
             using FrmOdeme odemeForm = new FrmOdeme(siparisId, masaAdi, toplamTutar);
-            if (odemeForm.ShowDialog() != DialogResult.OK) // Ödeme iptal edilirse veritabanını değiştirmez
+            if (odemeForm.ShowDialog() != DialogResult.OK) // Ödeme iptal edilirse veritabanını güncellemez
                 return;
 
             using SqlConnection baglanti = Veritabani.BaglantiAc();
-            // Ödeme onaylandıysa durumu Tamamlandı yapar ve ödeme yöntemini (Nakit / Kredi Kartı) kaydeder
             using SqlCommand cmd = new SqlCommand(
                 "UPDATE Siparisler SET Durum = N'Tamamlandı', OdemeYontemi = @odeme WHERE Id = @id",
                 baglanti);
-            cmd.Parameters.AddWithValue("@odeme", odemeForm.SecilenOdemeYontemi);
+            cmd.Parameters.AddWithValue("@odeme", odemeForm.SecilenOdemeYontemi); // Nakit veya Kredi Kartı bilgisini yazar
             cmd.Parameters.AddWithValue("@id", siparisId);
-            cmd.ExecuteNonQuery();
+            cmd.ExecuteNonQuery(); // Siparişi Tamamlandı olarak günceller
 
             SiparisleriYukle();
         }
 
-        // Seçili siparişi onay aldıktan sonra İptal durumuna çeker
-        private void btnIptalEt_Click(object sender, EventArgs e)
+        private void btnIptalEt_Click(object sender, EventArgs e) // Onay alıp seçili siparişi İptal durumuna çeker
         {
             if (dgvSiparisler.CurrentRow == null)
             {
@@ -195,8 +179,7 @@ namespace OZRestoran
             SiparisleriYukle();
         }
 
-        // Onay aldıktan sonra siparişi veritabanından kalıcı siler (SiparisDetay satırları CASCADE ile otomatik silinir)
-        private void btnSiparisSil_Click(object sender, EventArgs e)
+        private void btnSiparisSil_Click(object sender, EventArgs e) // Siparişi veritabanından siler (detaylar CASCADE ile silinir)
         {
             if (dgvSiparisler.CurrentRow == null)
             {
@@ -211,13 +194,12 @@ namespace OZRestoran
             using SqlConnection baglanti = Veritabani.BaglantiAc();
             using SqlCommand cmd = new SqlCommand("DELETE FROM Siparisler WHERE Id=@id", baglanti);
             cmd.Parameters.AddWithValue("@id", siparisId);
-            cmd.ExecuteNonQuery();
+            cmd.ExecuteNonQuery(); // Sipariş silinince bağlı SiparisDetay kayıtları otomatik silinir
 
             SiparisleriYukle();
         }
 
-        // Çıkış Yap butonuna basınca yönetim ekranını kapatıp giriş ekranına döner
-        private void btnCikisYap_Click(object sender, EventArgs e)
+        private void btnCikisYap_Click(object sender, EventArgs e) // Yönetim ekranını kapatıp giriş ekranına döner
         {
             this.Close();
         }

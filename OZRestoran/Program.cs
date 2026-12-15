@@ -2,11 +2,8 @@
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
-        static void Main()
+        static void Main() // Program çalıştığında ilk burası başlar
         {
             ApplicationConfiguration.Initialize(); // Yüksek DPI ve görsel Windows Forms ayarlarını başlatır
 
@@ -14,15 +11,14 @@
             {
                 Veritabani.VeritabaniHazirla(); // Açılışta RestoranDB.mdf dosyasını ve tabloları hazırlar
             }
-            catch (Exception ex)
+            catch (Exception ex) // Veritabanı kurulamazsa hatayı yakalayıp kullanıcıya gösterir
             {
-                // Veritabanı kurulamazsa kullanıcıya hatayı gösterip uygulamayı kapatır
                 MessageBox.Show(
                     "Veritabanı hazırlanırken bir hata oluştu:\n" + ex.Message,
                     "Veritabanı Hatası",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
-                return;
+                return; // Hata varsa ana ekranı açmadan çıkar
             }
 
             Application.Run(new FrmHosgeldiniz()); // Müşteri karşılama ekranını ana form olarak başlatır

@@ -5,30 +5,28 @@ namespace OZRestoran
 {
     public partial class FrmSiparis : Form
     {
-        private readonly DataTable sepetTablo = new DataTable(); // Sipariş onaylanana kadar seçilen ürünleri bellekte tutan tablo
+        private readonly DataTable sepetTablo = new DataTable(); // Sipariş onaylanana kadar seçilen ürünleri bellekte tutar
         private readonly string? _baslangicMasa; // Masa haritasından gelindiyse ön seçili masayı tutar
-        private decimal toplamTutar = 0; // Sepetteki ürünlerin toplam fiyatını tutar
+        private decimal toplamTutar = 0; // Sepetteki tüm ürünlerin toplam fiyatını tutar
 
         public FrmSiparis()
         {
-            InitializeComponent(); // Form kontrollerini oluşturur
+            InitializeComponent(); // Form üzerindeki masa, kategori ve sepet kontrollerini oluşturur
         }
 
-        // Masa haritasından bir masaya tıklanınca o masayı otomatik seçili açmak için kullanılır
-        public FrmSiparis(string masaAdi) : this()
+        public FrmSiparis(string masaAdi) : this() // Masa haritasından seçilen masayla açmak için ikinci kurucu metot
         {
             _baslangicMasa = masaAdi;
         }
 
-        // Form açılırken sepet tablosunu, masa seçimini ve ilk kategoriyi hazırlar
-        private void FrmSiparis_Load(object sender, EventArgs e)
+        private void FrmSiparis_Load(object sender, EventArgs e) // Açılışta sepet sütunlarını, masayı ve ilk kategoriyi ayarlar
         {
-            sepetTablo.Columns.Add("Ürün Adı", typeof(string)); // Sepet tablosuna ürün adı sütunu ekler
-            sepetTablo.Columns.Add("Adet", typeof(int)); // Sepet tablosuna adet sütunu ekler
-            sepetTablo.Columns.Add("Birim Fiyat", typeof(decimal)); // Sepet tablosuna birim fiyat sütunu ekler
-            sepetTablo.Columns.Add("Ara Toplam", typeof(decimal)); // Sepet tablosuna satır tutarı sütunu ekler
+            sepetTablo.Columns.Add("Ürün Adı", typeof(string)); // Sepete ürün adı sütunu ekler
+            sepetTablo.Columns.Add("Adet", typeof(int)); // Sepete adet sütunu ekler
+            sepetTablo.Columns.Add("Birim Fiyat", typeof(decimal)); // Sepete birim fiyat sütunu ekler
+            sepetTablo.Columns.Add("Ara Toplam", typeof(decimal)); // Sepete satır ara toplamı sütunu ekler
 
-            dgvSepet.DataSource = sepetTablo; // Sağdaki sepet gridini bellek tablosuna bağlar
+            dgvSepet.DataSource = sepetTablo; // Sağdaki sepet tablosunu DataTable'a bağlar
             dgvSepet.Columns[0].FillWeight = 42;
             dgvSepet.Columns[1].FillWeight = 14;
             dgvSepet.Columns[1].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -39,37 +37,34 @@ namespace OZRestoran
             dgvSepet.Columns[3].DefaultCellStyle.Format = "N2";
             dgvSepet.Columns[3].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
 
-            // Dışarıdan masa gönderildiyse onu seçer, yoksa Masa 1 ile başlar
-            if (!string.IsNullOrEmpty(_baslangicMasa) && cmbMasa.Items.Contains(_baslangicMasa))
+            if (!string.IsNullOrEmpty(_baslangicMasa) && cmbMasa.Items.Contains(_baslangicMasa)) // Masalar ekranından masa geldiyse onu seçer
                 cmbMasa.SelectedItem = _baslangicMasa;
             else
-                cmbMasa.SelectedIndex = 0;
+                cmbMasa.SelectedIndex = 0; // Aksi hâlde Masa 1 ile başlar
 
-            cmbKategori.SelectedIndex = 0; // İlk kategoriyi seçerek soldaki ürün listesini doldurur
+            cmbKategori.SelectedIndex = 0; // İlk kategoriyi seçip sol ürün listesini doldurur
         }
 
-        // Kategori kutusu değişince seçilen kategorideki ürünleri Urunler tablosundan getirir
-        private void cmbKategori_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbKategori_SelectedIndexChanged(object sender, EventArgs e) // Kategori değişince ürünleri Urunler'den getirir
         {
             using SqlConnection baglanti = Veritabani.BaglantiAc();
             using SqlDataAdapter da = new SqlDataAdapter(
                 "SELECT Id, UrunAdi AS [Ürün Adı], Fiyat AS [Fiyat (₺)] FROM Urunler WHERE Kategori=@kat ORDER BY Id",
                 baglanti);
-            da.SelectCommand.Parameters.AddWithValue("@kat", cmbKategori.Text); // Seçili kategoriyi parametre olarak verir
+            da.SelectCommand.Parameters.AddWithValue("@kat", cmbKategori.Text); // Seçili kategoriyi parametre olarak ekler
 
             DataTable dt = new DataTable();
             da.Fill(dt);
             dgvMenuUrunler.DataSource = dt; // Sol listedeki ürünleri günceller
 
-            dgvMenuUrunler.Columns["Id"]!.Visible = false; // Id sütununu kullanıcıya gizler
+            dgvMenuUrunler.Columns["Id"]!.Visible = false; // Id sütununu ekranda gizler
             dgvMenuUrunler.Columns[1].FillWeight = 68;
             dgvMenuUrunler.Columns[2].FillWeight = 32;
             dgvMenuUrunler.Columns[2].DefaultCellStyle.Format = "N2";
             dgvMenuUrunler.Columns[2].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         }
 
-        // Soldan seçilen ürünü istenen adette sağdaki sipariş sepetine ekler
-        private void btnSepeteEkle_Click(object sender, EventArgs e)
+        private void btnSepeteEkle_Click(object sender, EventArgs e) // Soldan seçilen ürünü belirtilen adette sepete ekler
         {
             if (dgvMenuUrunler.CurrentRow == null) return; // Ürün seçilmediyse işlem yapmaz
 
@@ -77,35 +72,32 @@ namespace OZRestoran
             decimal birimFiyat = Convert.ToDecimal(dgvMenuUrunler.CurrentRow.Cells["Fiyat (₺)"].Value);
             int adet = (int)nudAdet.Value;
 
-            // Aynı ürün sepette zaten varsa yeni satır açmaz, adedini ve ara toplamını artırır
-            foreach (DataRow satir in sepetTablo.Rows)
+            foreach (DataRow satir in sepetTablo.Rows) // Ürün sepette zaten varsa yeni satır açmadan adedini artırır
             {
                 if (satir["Ürün Adı"].ToString() == urunAdi)
                 {
                     int yeniAdet = Convert.ToInt32(satir["Adet"]) + adet;
                     satir["Adet"] = yeniAdet;
                     satir["Ara Toplam"] = yeniAdet * birimFiyat;
-                    nudAdet.Value = 1; // Adet kutusunu bir sonraki seçim için 1'e döndürür
+                    nudAdet.Value = 1; // Adet kutusunu bir sonraki seçim için 1 yapar
                     ToplamGuncelle();
                     return;
                 }
             }
 
-            sepetTablo.Rows.Add(urunAdi, adet, birimFiyat, adet * birimFiyat); // Yeni ürün ise sepete yeni satır ekler
+            sepetTablo.Rows.Add(urunAdi, adet, birimFiyat, adet * birimFiyat); // Yeni ürün ise sepete satır ekler
             nudAdet.Value = 1;
-            ToplamGuncelle(); // Sağ alttaki toplam tutarı yeniden hesaplar
+            ToplamGuncelle(); // Toplam tutarı yeniden hesaplar
         }
 
-        // Sepette seçili olan tek satırı çıkarır
-        private void btnUrunCikar_Click(object sender, EventArgs e)
+        private void btnUrunCikar_Click(object sender, EventArgs e) // Sepetten seçili tek ürünü siler
         {
             if (dgvSepet.CurrentRow == null) return;
             sepetTablo.Rows.RemoveAt(dgvSepet.CurrentRow.Index);
             ToplamGuncelle();
         }
 
-        // Evet/Hayır onayı aldıktan sonra sepetteki tüm ürünleri temizler
-        private void btnSepetiTemizle_Click(object sender, EventArgs e)
+        private void btnSepetiTemizle_Click(object sender, EventArgs e) // Onay aldıktan sonra sepetteki tüm ürünleri siler
         {
             if (sepetTablo.Rows.Count == 0) return;
 
@@ -116,8 +108,7 @@ namespace OZRestoran
             }
         }
 
-        // Sepetteki tüm satırların Ara Toplam değerini toplayıp ekrana yazar
-        private void ToplamGuncelle()
+        private void ToplamGuncelle() // Sepet satırlarının Ara Toplam değerlerini toplayıp etikete yazar
         {
             toplamTutar = 0;
             foreach (DataRow satir in sepetTablo.Rows)
@@ -126,10 +117,9 @@ namespace OZRestoran
             lblToplamTutar.Text = $"TOPLAM TUTAR: {toplamTutar:N2} ₺";
         }
 
-        // Onay aldıktan sonra siparişi Siparisler ve SiparisDetay tablolarına kaydeder
-        private void btnSiparisiOnayla_Click(object sender, EventArgs e)
+        private void btnSiparisiOnayla_Click(object sender, EventArgs e) // Sepetteki siparişi Siparisler ve SiparisDetay'a kaydeder
         {
-            if (sepetTablo.Rows.Count == 0)
+            if (sepetTablo.Rows.Count == 0) // Sepet boşken sipariş verilmesini engeller
             {
                 MessageBox.Show("Sipariş vermek için önce sepete ürün ekleyin.", "Sepet Boş", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -140,16 +130,14 @@ namespace OZRestoran
                 return;
 
             using SqlConnection baglanti = Veritabani.BaglantiAc();
-            // Önce ana siparişi Siparisler tablosuna ekler ve yeni oluşan Id değerini geri alır
             using SqlCommand cmd = new SqlCommand(
                 "INSERT INTO Siparisler (MasaAdi, ToplamTutar, Durum, OdemeYontemi) OUTPUT INSERTED.Id VALUES (@masa, @toplam, N'Hazırlanıyor', N'Bekliyor')",
                 baglanti);
             cmd.Parameters.AddWithValue("@masa", cmbMasa.Text);
             cmd.Parameters.AddWithValue("@toplam", toplamTutar);
-            int siparisId = Convert.ToInt32(cmd.ExecuteScalar());
+            int siparisId = Convert.ToInt32(cmd.ExecuteScalar()); // Siparişi kaydedip yeni oluşan Id değerini alır
 
-            // Sepetteki her bir ürünü üstteki siparişin Id'sine bağlayarak SiparisDetay tablosuna yazar
-            foreach (DataRow satir in sepetTablo.Rows)
+            foreach (DataRow satir in sepetTablo.Rows) // Sepetteki her ürünü bu siparişin Id'sine bağlayarak SiparisDetay'a ekler
             {
                 using SqlCommand detayCmd = new SqlCommand(
                     "INSERT INTO SiparisDetay (SiparisId, UrunAdi, Adet, BirimFiyat, AraToplam) VALUES (@sid, @urun, @adet, @fiyat, @ara)",
@@ -163,12 +151,11 @@ namespace OZRestoran
             }
 
             MessageBox.Show($"Sipariş #{siparisId} başarıyla alındı!\nToplam Tutar: {toplamTutar:N2} ₺", "Sipariş Alındı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            sepetTablo.Clear(); // Kayıt sonrası yeni sipariş için sepeti boşaltır
+            sepetTablo.Clear(); // Kayıt sonrası yeni sipariş için sepeti temizler
             ToplamGuncelle();
         }
 
-        // Geri butonuna basınca sipariş formunu kapatır
-        private void btnGeri_Click(object sender, EventArgs e)
+        private void btnGeri_Click(object sender, EventArgs e) // Sipariş formunu kapatıp önceki ekrana döner
         {
             this.Close();
         }
